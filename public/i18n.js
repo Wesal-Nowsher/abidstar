@@ -4,7 +4,6 @@
   const AR = {
     // header & navigation
     "Technicians available today · Dubai & Abu Dhabi": "فنيون متاحون اليوم · دبي وأبوظبي",
-    "Technical Services": "للخدمات الفنية",
     "Home": "الرئيسية", "Services": "الخدمات", "About": "من نحن", "Projects": "المشاريع", "FAQ": "الأسئلة الشائعة",
     "Free Quote": "عرض سعر مجاني", "Abid Star home": "الصفحة الرئيسية لعابد ستار", "Open menu": "فتح القائمة",
     // hero
@@ -53,7 +52,7 @@
     "See AMC details": "تفاصيل عقد الصيانة", "Ask for a plan": "اطلب خطة", "Scheduled visits": "زيارات مجدولة", "Priority call-outs": "أولوية في الاستجابة",
     "AC servicing": "صيانة المكيفات", "Plumbing checks": "فحص السباكة", "Electrical checks": "فحص الكهرباء", "Single point of contact": "جهة تواصل واحدة",
     // why
-    "One Call.": "مكالمة واحدة.", "All Solutions.": "كل الحلول.", "Why Abid Star": "لماذا عابد ستار",
+    "Your Property...": "عقارك...", "Our Priority": "أولويتنا", "Why Abid Star": "لماذا عابد ستار",
     "We build, we fix, we maintain.": "نبني، نصلح، نصون.", "You enjoy!": "وأنت تستمتع!",
     "Free Quotation": "عرض سعر مجاني", "Clear written price before any work starts. No surprises.": "سعر واضح ومكتوب قبل بدء أي عمل. بدون مفاجآت.",
     "Quality Work": "جودة في العمل", "Skilled, uniformed technicians and quality materials.": "فنيون مهرة بزي موحد ومواد عالية الجودة.",
@@ -94,7 +93,7 @@
     // about
     "About Us": "من نحن", "About Abid Star": "عن عابد ستار", "One call. All solutions. Meet the team behind your property's upkeep.": "مكالمة واحدة. كل الحلول. تعرّف على الفريق الذي يعتني بعقارك.",
     "Who we are": "من نحن", "One team for every fix, build and upgrade": "فريق واحد لكل إصلاح وبناء وتحديث",
-    "Abid Star Technical Services is a UAE technical services company. We help villa owners, tenants, landlords, offices and shops across Dubai and Abu Dhabi keep their properties running, from a dripping tap to a full renovation.": "عابد ستار للخدمات الفنية شركة خدمات فنية في الإمارات. نساعد أصحاب الفلل والمستأجرين والملاك والمكاتب والمحلات في دبي وأبوظبي على الحفاظ على عقاراتهم، من صنبور يقطر إلى تجديد كامل.",
+    "Abid Star Building Maintenance & Technical Services LLC is a UAE technical services company. We help villa owners, tenants, landlords, offices and shops across Dubai and Abu Dhabi keep their properties running, from a dripping tap to a full renovation.": "عابد ستار لصيانة المباني والخدمات الفنية ذ.م.م شركة خدمات فنية في الإمارات. نساعد أصحاب الفلل والمستأجرين والملاك والمكاتب والمحلات في دبي وأبوظبي على الحفاظ على عقاراتهم، من صنبور يقطر إلى تجديد كامل.",
     "Instead of calling a plumber, an electrician, a painter and an AC company separately, you make": "بدلًا من الاتصال بسبّاك وكهربائي ودهّان وشركة مكيفات كلٌّ على حدة، تكفيك",
     "one call": "مكالمة واحدة", ". We send the right skilled technicians, confirm the price in writing, and finish the job cleanly.": ". نرسل الفنيين المهرة المناسبين، ونؤكد السعر كتابيًا، وننجز العمل بنظافة.",
     "Get a free quote": "احصل على عرض سعر مجاني", "Our services": "خدماتنا", "Our promise": "وعدنا", "What you can expect": "ما يمكنك توقعه",
@@ -114,12 +113,12 @@
     "One call. All solutions. Maintenance, repairs and renovation for homes and businesses across Dubai & Abu Dhabi.": "مكالمة واحدة. كل الحلول. صيانة وإصلاح وتجديد للمنازل والشركات في دبي وأبوظبي.",
     "Popular services": "الخدمات الأكثر طلبًا", "Plumbing": "السباكة", "Electrical": "الكهرباء", "Villa Renovation": "تجديد الفلل",
     "AMC Packages": "باقات عقود الصيانة", "Deep Cleaning": "التنظيف العميق", "Company": "الشركة", "Get in touch": "تواصل معنا",
-    "Call / WhatsApp": "اتصال / واتساب", "Abid Star Technical Services. We build, we fix, we maintain. You enjoy!": "عابد ستار للخدمات الفنية. نبني، نصلح، نصون. وأنت تستمتع!",
+    "Call / WhatsApp": "اتصال / واتساب", "Abid Star Building Maintenance & Technical Services LLC. We build, we fix, we maintain. You enjoy!": "عابد ستار لصيانة المباني والخدمات الفنية ذ.م.م. نبني، نصلح، نصون. وأنت تستمتع!",
     "Back to top ↑": "العودة للأعلى ↑",
     // mega menu
     "Not sure what you need?": "لست متأكدًا مما تحتاجه؟", "Send a photo and we'll tell you.": "أرسل صورة وسنخبرك.",
     // page titles
-    "Same-Day Maintenance in Dubai & Abu Dhabi": "صيانة في نفس اليوم في دبي وأبوظبي",     "Pick a category or browse all 37 services.": "اختر فئة أو تصفح جميع الخدمات الـ 37.", "Page Not Found": "الصفحة غير موجودة", "Abid Star Technical Services": "عابد ستار للخدمات الفنية",
+    "Same-Day Maintenance in Dubai & Abu Dhabi": "صيانة في نفس اليوم في دبي وأبوظبي",     "Pick a category or browse all 37 services.": "اختر فئة أو تصفح جميع الخدمات الـ 37.", "Page Not Found": "الصفحة غير موجودة", "Abid Star": "عابد ستار",
     "Repairs & MEP Services": "خدمات الإصلاحات والتمديدات", "Renovation & Finishing Services": "خدمات التجديد والتشطيبات",
     "Cleaning & Property Care Services": "خدمات التنظيف والعناية بالعقار",
     "Browse by category": "تصفح حسب الفئة", "All services": "جميع الخدمات",
@@ -184,7 +183,7 @@
     if (!document.title.includes(' | ')) return;
     const base = document.title.split(' | ')[0];
     if (!title.en || !Object.values(AR).includes(base)) title.en = base;
-    document.title = lang === 'ar' ? `${tr(title.en) || title.en} | ${AR['Abid Star Technical Services']}` : `${title.en} | Abid Star Technical Services`;
+    document.title = lang === 'ar' ? `${tr(title.en) || title.en} | ${AR['Abid Star']}` : `${title.en} | Abid Star`;
   }
   const btn = document.querySelector('.lang-btn');
   window.setLang = l => {

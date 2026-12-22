@@ -36,7 +36,7 @@ function row(q) {
   f('details').hidden = !q.details;
   f('call').textContent = q.phone;
   f('call').href = 'tel:' + q.phone.replace(/[^\d+]/g, '');
-  f('wa').href = `https://wa.me/${waNumber(q.phone)}?text=${encodeURIComponent(`Hello ${q.name}, this is Abid Star Technical Services about your request for ${q.service}.`)}`;
+  f('wa').href = `https://wa.me/${waNumber(q.phone)}?text=${encodeURIComponent(`Hello ${q.name}, this is Abid Star Building Maintenance & Technical Services about your request for ${q.service}.`)}`;
   const select = el.querySelector('select');
   select.value = q.status;
   select.addEventListener('change', () => api('quotes?id=' + q.id, 'PATCH', { status: select.value }).then(() => load()).catch(e => { select.value = q.status; fail(e); }));

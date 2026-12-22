@@ -110,7 +110,7 @@ function route() {
   if (name !== 'home') document.documentElement.classList.remove('is-home');
   document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.dataset.page === name));
   document.querySelectorAll('[data-link]').forEach(a => a.classList.toggle('current', a.dataset.link === (name === 'service' ? 'services' : name)));
-  document.title = `${title || titles[name]} | Abid Star Technical Services`;
+  document.title = `${title || titles[name]} | Abid Star`;
   scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', route);

@@ -1,4 +1,4 @@
-# Abid Star Technical Services website
+# Abid Star Building Maintenance & Technical Services website
 
 Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a Neon Postgres database and managed at `/admin`.
 
@@ -8,6 +8,7 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
 | `public/content.js`, `public/content-ar.js` | The 37 services and FAQs, in English and Arabic |
 | `public/i18n.js` | Arabic translations of the page text, loaded only when needed |
 | `public/styles.css` | Styles. The navy, gold and silver colours are at the top, in `:root` |
+| `public/assets/img/logo*.png`, `icon.png` | Logo with transparent background: `logo` (light backgrounds), `logo-light` (navy backgrounds), `logo-full` (full size, for other uses) |
 | `public/admin.*` | The admin page: quote requests only |
 | `api/`, `lib/` | Small server functions that talk to the database |
 

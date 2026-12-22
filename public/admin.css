@@ -11,6 +11,7 @@ button,select{cursor:pointer;font-weight:600}
 .wrap{width:min(1080px,100% - 32px);margin-inline:auto}
 
 .login{width:min(360px,100% - 32px);margin:12vh auto 0;background:#fff;border-top:4px solid var(--gold);border-radius:18px;padding:2rem;display:grid;gap:.7rem;box-shadow:0 24px 50px -30px rgba(10,26,58,.6)}
+.login img{margin:0 auto .6rem}
 .login h1{font-size:1.35rem;margin-bottom:.4rem}
 .login label{font-weight:600}
 
@@ -43,3 +44,4 @@ time,.what span{color:var(--muted);font-size:.88rem}
 .empty{text-align:center;color:var(--muted);padding:4rem 1rem}
 #more{display:block;margin:1rem auto}
 @media (max-width:860px){article{grid-template-columns:1fr;gap:.7rem}.actions{width:100%}#search{max-width:none}}
+@media (max-width:480px){header h1{font-size:0}header img{width:130px;height:42px}}
