@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quote Requests | Abid Star Admin</title>
+<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/admin.css">
+<script src="/admin.js" defer></script>
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <img src="/assets/img/logo.svg" alt="" width="64" height="64">
+  <h1>Abid Star Admin</h1>
+  <label for="password">Password</label>
+  <input id="password" type="password" autocomplete="current-password" required>
+  <p class="error" id="loginError" role="alert" hidden></p>
+  <button class="gold">Log in</button>
+</form>
+
+<div id="app" hidden>
+  <header>
+    <div class="wrap">
+      <img src="/assets/img/logo.svg" alt="" width="40" height="40">
+      <h1>Quote requests</h1>
+      <button id="refresh">Refresh</button>
+      <button id="logout">Log out</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="tools">
+      <div class="tabs" id="tabs">
+        <button data-status="">All <b></b></button>
+        <button data-status="new">New <b></b></button>
+        <button data-status="contacted">Contacted <b></b></button>
+        <button data-status="done">Done <b></b></button>
+      </div>
+      <input id="search" type="search" placeholder="Search name, phone or service" aria-label="Search quote requests">
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+    <div id="list" aria-live="polite"></div>
+    <button id="more" hidden>Load more</button>
+  </main>
+</div>
+
+<template id="row">
+  <article>
+    <div class="who"><h2></h2><time></time></div>
+    <div class="what"><b data-f="service"></b><span data-f="meta"></span><p data-f="details"></p></div>
+    <div class="actions">
+      <a data-f="call"></a>
+      <a data-f="wa" target="_blank" rel="noopener">WhatsApp</a>
+      <select aria-label="Status"><option value="new">New</option><option value="contacted">Contacted</option><option value="done">Done</option></select>
+      <button class="delete">Delete</button>
+    </div>
+  </article>
+</template>
+</body>
+</html>
