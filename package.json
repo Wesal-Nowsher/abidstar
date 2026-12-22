@@ -5,7 +5,8 @@
     "dev": "node scripts/dev-server.js"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.2.0"
+    "@neondatabase/serverless": "^1.2.0",
+    "pdfkit": "^0.21.0"
   },
   "devDependencies": {
     "pg": "^8.23.1"

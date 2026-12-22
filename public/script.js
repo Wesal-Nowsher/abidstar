@@ -123,7 +123,7 @@ document.querySelectorAll('[data-quote]').forEach(f => {
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const d = Object.fromEntries(new FormData(f)), send = f.querySelector('button');
-    const msg = `Hello ${BRAND}, my name is ${d.name}. I need ${d.service} in ${d.area}.\nPhone: ${d.phone}` + (d.property ? `\nProperty: ${d.property}` : '') + (d.date ? `\nPreferred date: ${d.date}` : '') + (d.details ? `\nDetails: ${d.details}` : '');
+    const msg = `Hello ${BRAND}, my name is ${d.name}. I need ${d.service} in ${d.area}.\nPhone: ${d.phone}` + (d.email ? `\nEmail: ${d.email}` : '') + (d.property ? `\nProperty: ${d.property}` : '') + (d.date ? `\nPreferred date: ${d.date}` : '') + (d.details ? `\nDetails: ${d.details}` : '');
     f.querySelectorAll('.form-error').forEach(x => x.remove());
     send.disabled = true;
     let error = '', invalid = false;

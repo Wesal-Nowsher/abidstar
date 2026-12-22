@@ -9,7 +9,9 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
 | `public/i18n.js` | Arabic translations of the page text, loaded only when needed |
 | `public/styles.css` | Styles. The navy, gold and silver colours are at the top, in `:root` |
 | `public/assets/img/logo*.png`, `icon.png` | Logo with transparent background: `logo` (light backgrounds), `logo-light` (navy backgrounds), `logo-full` (full size, for other uses) |
-| `public/admin.*` | The admin page: quote requests only |
+| `public/admin.*` | The admin: requests, customers, quotations, invoices, settings |
+| `public/paper.js`, `public/doc.css` | The quotation / invoice design and money rules, shared by the admin and the customer's page |
+| `lib/pdf.js`, `lib/pdf-assets/` | The same design drawn as a PDF. Change its colours together with `doc.css` |
 | `api/`, `lib/` | Small server functions that talk to the database |
 
 ## Setup on Vercel
@@ -21,9 +23,17 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
    - `SESSION_SECRET`: at least 32 random characters, for example from `openssl rand -hex 32`
 4. Redeploy. The database tables are created on first use.
 
+## Admin
+
+- Everyone who sends a quote request becomes a customer, matched by phone number.
+- Create a quotation or invoice from a request or customer, then type directly on the page. A quotation converts to an invoice in one click.
+- Each document has a private link (`/d/...`) where the customer can view it and download the PDF. Deleting the document stops the link.
+- **Send by WhatsApp** and **Send by email** open your own app with the message and links filled in.
+- Set the company email, TRN and standard notes in **Settings**.
+
 ## Change the phone number
 
-The phone and WhatsApp number is `971553178355` (shown as `+971 55 317 8355`). Find and replace both forms in `public/index.html`, and `WA` at the top of `public/script.js`.
+The phone and WhatsApp number is `971553178355` (shown as `+971 55 317 8355`). Find and replace both forms in `public/index.html`, and `WA` at the top of `public/script.js`. For quotations and invoices, change it in the admin under **Settings**.
 
 ## Run locally
 

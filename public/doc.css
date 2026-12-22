@@ -1,0 +1,76 @@
+/* Quotation / invoice paper: customer page and admin editor. lib/pdf.js uses the same colours. */
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(assets/fonts/inter-latin-wght-normal.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(assets/fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(assets/fonts/cairo-arabic-wght-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFC}
+.paper{--navy:#0a1a3a;--gold:#d4af37;--rule:#d9dde4;--band:#f1f3f6;font:14px/1.5 Inter,Cairo,system-ui,sans-serif;color:#101f3f;background:#fff;width:100%;max-width:820px;min-height:1120px;margin:0 auto;padding:48px;display:flex;flex-direction:column;border-top:6px solid var(--gold);box-shadow:0 24px 50px -30px rgba(10,26,58,.5);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper,.paper *{box-sizing:border-box}
+.paper *{margin:0}
+.p-top{display:flex;justify-content:space-between;gap:32px;align-items:flex-start}
+.p-brand{color:#566078;font-size:13px;min-width:0}
+.p-brand img{display:block;width:290px;max-width:100%;height:auto;margin-bottom:10px}
+.p-box{width:290px;flex:none}
+.p-title{background:var(--navy);color:#f0d78c;font:700 30px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;text-align:center;padding:13px 8px;border-bottom:3px solid var(--gold)}
+.p-box dl div{display:flex;border:1px solid var(--rule);border-top:0}
+.p-box dt,.p-box dd{flex:1;padding:6px 10px;font-size:13px}
+.p-box dt{color:#566078;border-right:1px solid var(--rule);flex:0 0 112px}
+.p-box dd{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.p-bar{background:var(--navy);color:#fff;font-weight:600;font-size:13px;padding:7px 12px;margin:26px 0 8px;border-left:5px solid var(--gold)}
+.p-pairs div{display:flex;gap:12px;padding:2px 12px}
+.p-pairs dt{flex:0 0 100px;color:#566078}
+.p-pairs dd{flex:1;min-width:0;overflow-wrap:anywhere}
+.p-items{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:20px}
+.p-items th{background:var(--navy);color:#fff;font-weight:600;font-size:13px;text-align:left;padding:8px 12px}
+.p-items td{padding:9px 12px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere;position:relative}
+.p-items .d{white-space:pre-wrap}
+.p-items tbody tr:nth-child(even) td{background:var(--band)}
+.p-items .n{text-align:center;width:72px}
+.p-items .r{text-align:right;width:116px}
+.p-sums{width:340px;max-width:100%;margin:14px 0 0 auto}
+.p-sum,.p-total{display:flex;justify-content:space-between;gap:12px;padding:5px 14px}
+.p-total{background:linear-gradient(90deg,#d9ae45,#f3dc94 55%,#dcb54e);color:var(--navy);font-weight:700;font-size:17px;padding:11px 14px;margin-top:6px}
+.p-words{text-align:right;color:#566078;font-size:12px;padding:6px 0}
+.p-stamp{width:max-content;margin:8px 0 0 auto;border:3px solid #167a3e;color:#167a3e;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;padding:6px 16px;transform:rotate(-4deg)}
+.p-note{margin-top:26px}
+.p-note h4{color:#86621a;font-size:14px;margin-bottom:6px}
+.p-note p,.p-note .ed{display:block;background:var(--band);border-left:4px solid var(--gold);padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.p-foot{margin-top:auto;text-align:center;font-size:12px;color:#566078}
+.p-foot::before{content:"";display:block;height:2px;background:var(--gold);margin:32px 0 10px}
+.p-foot b{color:var(--navy)}
+
+/* editing in place */
+.paper .ed{font:inherit;color:inherit;text-align:inherit;width:100%;min-width:0;min-height:0;border:0;border-radius:4px;padding:1px 4px;background:#fdf8e8;outline:1px dashed #dcc47c;outline-offset:0;resize:none;field-sizing:content}
+.paper .ed:focus{outline:2px solid var(--gold);background:#fffdf5}
+.paper .ed::placeholder{color:#8a93a5;font-weight:400}
+.paper input[type=number].ed{appearance:textfield;-moz-appearance:textfield}
+.paper .ed::-webkit-inner-spin-button{display:none}
+.editing .p-note .ed{min-height:90px;padding:11px 14px;outline-offset:-1px}
+.p-items .p-rm{position:absolute;right:-32px;top:6px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#fdecec;color:#8f1d1d;font:700 16px/1 Inter;cursor:pointer}
+.p-add{align-self:flex-start;margin-top:10px;font:600 13px Inter;min-height:36px;padding:0 14px;color:var(--navy);background:#fff;border:1px dashed #b08d2e;border-radius:8px;cursor:pointer}
+
+@media (max-width:700px){
+  .paper{padding:20px 16px;min-height:0}
+  .p-top{flex-direction:column;gap:18px}
+  .p-brand img{width:240px}
+  .p-box{width:100%}
+  .p-pairs div{padding:2px 4px}.p-pairs dt{flex-basis:74px}
+  .p-items,.p-items tbody{display:block}
+  .p-items thead{display:none}
+  .p-items tr{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.6fr);border-bottom:1px solid var(--rule);padding:8px 0}
+  .p-items tbody tr:nth-child(even){background:var(--band)}
+  .p-items tbody td.d,.p-items tbody td.n,.p-items tbody td.r{width:auto;border:0;padding:3px 6px;text-align:left;position:static}
+  .p-items tbody td.r{text-align:right}
+  .p-items .d{grid-column:1/-1;font-weight:600}
+  .p-items td[data-l]::before{content:attr(data-l);display:block;color:#566078;font-size:11px}
+  .p-items .p-rm{right:0;top:8px}
+  .editing .p-items td.d{padding-right:36px}
+  .p-sums{width:100%}
+}
+
+/* customer page */
+body.view{margin:0;background:#eef0f4;padding:0 0 40px}
+.view-bar{position:sticky;top:0;z-index:1;background:#0a1a3a;border-bottom:3px solid #d4af37;color:#fff;font:600 15px Inter,sans-serif;margin-bottom:24px}
+.view-bar div{max-width:820px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.view-bar span{flex:1 1 280px}
+.view-bar a{padding:10px 18px;border-radius:999px;text-decoration:none;font-weight:700;background:#fff;color:#0a1a3a}
+.view-bar a.gold{background:linear-gradient(135deg,#c79a35,#e6c566 28%,#f8e9b4 50%,#dcb54e 72%,#c1922c)}
+@media print{@page{size:A4;margin:0}.view-bar{display:none}body.view{background:#fff;padding:0}.paper{box-shadow:none;max-width:none}}

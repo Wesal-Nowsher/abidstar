@@ -16,7 +16,7 @@
     "Your name": "اسمك", "Select a service": "اختر الخدمة", "Your area": "منطقتك", "Dubai": "دبي", "Abu Dhabi": "أبوظبي", "Other UAE": "إمارة أخرى",
     "Property type": "نوع العقار", "Apartment / Flat": "شقة", "Villa": "فيلا", "Office": "مكتب", "Shop / Retail": "محل تجاري", "Restaurant / Salon": "مطعم / صالون", "Building / Facility": "مبنى / منشأة",
     "Preferred date": "التاريخ المفضل", "Describe the problem (photos welcome on WhatsApp)": "صف المشكلة (يمكنك إرسال الصور عبر واتساب)", "Describe the job": "صف العمل المطلوب",
-    "Your phone number": "رقم هاتفك", "Request free quote →": "اطلب عرض سعر مجاني ←",
+    "Your phone number": "رقم هاتفك", "Your email (optional)": "بريدك الإلكتروني (اختياري)", "Please enter a valid email address.": "يرجى إدخال بريد إلكتروني صحيح.", "Request free quote →": "اطلب عرض سعر مجاني ←",
     "Request received": "تم استلام طلبك", "Thank you. We will contact you shortly with your free quote.": "شكرًا لك. سنتواصل معك قريبًا بعرض سعرك المجاني.", "Add photos on WhatsApp": "أضف صورًا عبر واتساب",
     "Sorry, we could not save your request.": "عذرًا، لم نتمكن من حفظ طلبك.", "Send it on WhatsApp instead": "أرسله عبر واتساب بدلًا من ذلك",
     "Please enter your name.": "يرجى إدخال اسمك.", "Please enter a valid phone number.": "يرجى إدخال رقم هاتف صحيح.", "Please select a service.": "يرجى اختيار الخدمة.", "Please select your area.": "يرجى اختيار منطقتك.", "We reply fast, usually within minutes.": "نرد بسرعة، عادةً خلال دقائق.",

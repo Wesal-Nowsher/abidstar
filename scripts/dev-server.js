@@ -8,6 +8,8 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
   res.status = c => { res.statusCode = c; return res; };
   res.json = d => { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(d)); };
+  const doc = url.pathname.match(/^\/d\/([^/]+)(\/[^/]+)?$/); // same rewrites as vercel.json
+  if (doc) { url.pathname = doc[2] ? '/api/pdf' : '/api/view'; url.searchParams.set('token', doc[1]); }
   const api = url.pathname.match(/^\/api\/([a-z]+)$/);
   if (api && fs.existsSync(path.join(ROOT, 'api', api[1] + '.js'))) {
     let raw = '';

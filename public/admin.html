@@ -4,14 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Quote Requests | Abid Star Admin</title>
+<title>Abid Star Admin</title>
 <link rel="icon" href="/assets/img/icon.png" type="image/png">
+<link rel="stylesheet" href="/doc.css">
 <link rel="stylesheet" href="/admin.css">
+<script src="/paper.js" defer></script>
 <script src="/admin.js" defer></script>
 </head>
 <body>
 <form class="login" id="login" hidden>
-  <img src="/assets/img/logo.png" alt="Abid Star" width="260" height="84">
+  <img src="/assets/img/logo.png" alt="Abid Star" width="260" height="85">
   <h1>Admin login</h1>
   <label for="password">Password</label>
   <input id="password" type="password" autocomplete="current-password" required>
@@ -22,39 +24,24 @@
 <div id="app" hidden>
   <header>
     <div class="wrap">
-      <img src="/assets/img/logo-light.png" alt="Abid Star" width="160" height="52">
-      <h1>Quote requests</h1>
-      <button id="refresh">Refresh</button>
+      <a href="#requests"><img src="/assets/img/logo-light.png" alt="Abid Star" width="160" height="52"></a>
+      <nav id="nav">
+        <a href="#requests">Requests</a>
+        <a href="#customers">Customers</a>
+        <a href="#quotations">Quotations</a>
+        <a href="#invoices">Invoices</a>
+        <a href="#settings">Settings</a>
+      </nav>
       <button id="logout">Log out</button>
     </div>
   </header>
   <main class="wrap">
-    <div class="tools">
-      <div class="tabs" id="tabs">
-        <button data-status="">All <b></b></button>
-        <button data-status="new">New <b></b></button>
-        <button data-status="contacted">Contacted <b></b></button>
-        <button data-status="done">Done <b></b></button>
-      </div>
-      <input id="search" type="search" placeholder="Search name, phone or service" aria-label="Search quote requests">
-    </div>
     <p class="error" id="error" role="alert" hidden></p>
-    <div id="list" aria-live="polite"></div>
-    <button id="more" hidden>Load more</button>
+    <div id="view"></div>
   </main>
 </div>
 
-<template id="row">
-  <article>
-    <div class="who"><h2></h2><time></time></div>
-    <div class="what"><b data-f="service"></b><span data-f="meta"></span><p data-f="details"></p></div>
-    <div class="actions">
-      <a data-f="call"></a>
-      <a data-f="wa" target="_blank" rel="noopener">WhatsApp</a>
-      <select aria-label="Status"><option value="new">New</option><option value="contacted">Contacted</option><option value="done">Done</option></select>
-      <button class="delete">Delete</button>
-    </div>
-  </article>
-</template>
+<dialog id="dialog"><form method="dialog"></form></dialog>
+<p id="toast" role="status" hidden></p>
 </body>
 </html>
