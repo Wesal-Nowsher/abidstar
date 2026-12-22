@@ -20,9 +20,9 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
    - `SESSION_SECRET`: at least 32 random characters, for example from `openssl rand -hex 32`
 4. Redeploy. The database tables are created on first use.
 
-## Change the phone numbers
+## Change the phone number
 
-The WhatsApp and main number is `971554576647` (shown as `+971 55 457 6647`) and the second number is `971523793459` (shown as `+971 52 379 3459`). Find and replace both forms in `public/index.html`, and `WA` at the top of `public/script.js`.
+The phone and WhatsApp number is `971553178355` (shown as `+971 55 317 8355`). Find and replace both forms in `public/index.html`, and `WA` at the top of `public/script.js`.
 
 ## Run locally
 

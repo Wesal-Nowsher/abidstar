@@ -124,7 +124,6 @@ details p{padding:0 1.3rem 1.2rem;color:var(--muted)}
   .menu-btn{display:flex}
   .nav{position:fixed;inset:0 0 auto 0;top:0;flex-direction:column;background:#fff;padding:5rem 1.5rem 2rem;gap:1.2rem;transform:translateY(-110%);transition:.3s;box-shadow:var(--shadow);z-index:-1}
   .nav.open{transform:none}
-  .topbar-links a+a{display:none}
   .features{grid-template-columns:1fr}
   .hero{padding-top:3rem}
 }

@@ -1,4 +1,4 @@
-const WA = '971554576647';
+const WA = '971553178355';
 const BRAND = 'Abid Star';
 const waLink = msg => `https://wa.me/${WA}?text=${encodeURIComponent(msg)}`;
 const services = window.SERVICES.map(x => [x.n, x.i, x.c, x.d, x.inc, x]);
