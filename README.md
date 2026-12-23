@@ -11,7 +11,7 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
 | `public/assets/img/logo*.png`, `icon.png` | Logo with transparent background: `logo` (light backgrounds), `logo-light` (navy backgrounds), `logo-full` (full size, for other uses) |
 | `public/admin.*` | The admin: requests, customers, quotations, invoices, settings |
 | `public/paper.js`, `public/doc.css` | The quotation / invoice design and money rules, shared by the admin and the customer's page |
-| `lib/pdf.js`, `lib/pdf-assets/` | The same design drawn as a PDF. Change its colours together with `doc.css` |
+| `lib/pdf.js`, `lib/pdf-assets/` | The same design drawn as a PDF. Change its colours together with `doc.css`. Keep `pdfkit` at 0.20.x: 0.21 crashes on Vercel |
 | `api/`, `lib/` | Small server functions that talk to the database |
 
 ## Setup on Vercel
