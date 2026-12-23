@@ -32,7 +32,13 @@
 .p-stamp{width:max-content;margin:8px 0 0 auto;border:3px solid #167a3e;color:#167a3e;font:700 24px/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;padding:6px 16px;transform:rotate(-4deg)}
 .p-note{margin-top:26px}
 .p-note h4{color:#86621a;font-size:14px;margin-bottom:6px}
-.p-note p,.p-note .ed{display:block;background:var(--band);border-left:4px solid var(--gold);padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.p-note p,.p-note textarea.ed{display:block;background:var(--band);border-left:4px solid var(--gold);padding:11px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+.p-bank dl{background:var(--band);border-left:4px solid var(--gold);padding:9px 2px;font-size:13px}
+.p-bank .p-pairs dt{flex-basis:130px}
+.p-bank .p-pairs dd{font-weight:600}
+.p-bank h4 label{float:right;display:flex;align-items:center;gap:7px;color:#101f3f;cursor:pointer}
+.p-bank h4 input{width:18px;height:18px;min-height:0;accent-color:#0a1a3a}
+.p-bank.off dl{display:none}
 .p-foot{margin-top:auto;text-align:center;font-size:12px;color:#566078}
 .p-foot::before{content:"";display:block;height:2px;background:var(--gold);margin:32px 0 10px}
 .p-foot b{color:var(--navy)}
@@ -43,7 +49,7 @@
 .paper .ed::placeholder{color:#8a93a5;font-weight:400}
 .paper input[type=number].ed{appearance:textfield;-moz-appearance:textfield}
 .paper .ed::-webkit-inner-spin-button{display:none}
-.editing .p-note .ed{min-height:90px;padding:11px 14px;outline-offset:-1px}
+.editing .p-note textarea.ed{min-height:90px;padding:11px 14px;outline-offset:-1px}
 .p-items .p-rm{position:absolute;right:-32px;top:6px;width:28px;height:28px;min-height:0;padding:0;border:0;border-radius:50%;background:#fdecec;color:#8f1d1d;font:700 16px/1 Inter;cursor:pointer}
 .p-add{align-self:flex-start;margin-top:10px;font:600 13px Inter;min-height:36px;padding:0 14px;color:var(--navy);background:#fff;border:1px dashed #b08d2e;border-radius:8px;cursor:pointer}
 
@@ -64,6 +70,7 @@
   .p-items .p-rm{right:0;top:8px}
   .editing .p-items td.d{padding-right:36px}
   .p-sums{width:100%}
+  .p-bank .p-pairs div{gap:6px}.p-bank .p-pairs dt{flex-basis:104px}.p-bank dl{font-size:12px}
 }
 
 /* a button that is working */

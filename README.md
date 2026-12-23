@@ -31,7 +31,7 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
 - Create a quotation or invoice from a request or customer, then type directly on the page. A quotation converts to an invoice in one click.
 - Each document has a private link (`/d/...`) where the customer can view it and download the PDF. Deleting the document stops the link.
 - **Send by WhatsApp** and **Send by email** open your own app with the message and links filled in.
-- Set the company email, TRN and standard notes in **Settings**.
+- Set the company email, TRN, bank account and standard notes in **Settings**. Bank details are copied into each new document, where they can be changed or left out with the Include box.
 
 ## Change the phone number
 

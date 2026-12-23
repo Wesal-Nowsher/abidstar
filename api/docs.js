@@ -4,7 +4,7 @@ const { query } = require('../lib/db');
 const { handle, admin, intParam, text, searchTerm } = require('../lib/http');
 const { cleanCustomer, findOrCreate } = require('../lib/customers');
 const { getBusiness, toDoc } = require('../lib/docs');
-const { num, round2, totals } = require('../public/paper.js');
+const { BANK, defaultBank, num, round2, totals } = require('../public/paper.js');
 
 const PAGE = 50;
 const STATUSES = { quotation: ['draft', 'sent', 'accepted', 'declined'], invoice: ['draft', 'sent'] };
@@ -21,6 +21,7 @@ function clean(b) {
       .filter(l => l.description || l.rate),
     vat_enabled: b.vat_enabled === true, vat_rate: within(b.vat_rate, 100),
     discount_type: b.discount_type === 'amount' ? 'amount' : 'percent', discount_value: round2(within(b.discount_value, b.discount_type === 'amount' ? 1e10 : 100)),
+    bank: { show: Boolean(b.bank && b.bank.show === true), ...Object.fromEntries(BANK.map(([k]) => [k, text(b.bank, k, 120)])) },
     paid: b.kind === 'invoice' ? round2(within(b.paid, 1e10)) : 0
   };
   const fail = !STATUSES[d.kind] ? 'Unknown document type.' : error || (!isDate(d.issue_date) ? 'Please choose the date.'
@@ -40,9 +41,9 @@ async function insert(d) {
   for (let tries = 0; ; tries++) {
     const number = d.number || await nextNumber(d.kind);
     try {
-      const [r] = await query(`INSERT INTO docs (kind, number, token, customer_id, quotation_id, customer, issue_date, due_date, lines, vat_enabled, vat_rate, discount_type, discount_value, total, paid, notes)
-        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,$16) RETURNING id`,
-      [d.kind, number, crypto.randomBytes(16).toString('hex'), d.customer_id, d.quotation_id || null, JSON.stringify(d.customer), d.issue_date, d.due_date, JSON.stringify(d.lines), d.vat_enabled, d.vat_rate, d.discount_type, d.discount_value, d.total, d.paid, d.notes]);
+      const [r] = await query(`INSERT INTO docs (kind, number, token, customer_id, quotation_id, customer, issue_date, due_date, lines, vat_enabled, vat_rate, discount_type, discount_value, total, paid, notes, bank)
+        VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9::jsonb,$10,$11,$12,$13,$14,$15,$16,$17::jsonb) RETURNING id`,
+      [d.kind, number, crypto.randomBytes(16).toString('hex'), d.customer_id, d.quotation_id || null, JSON.stringify(d.customer), d.issue_date, d.due_date, JSON.stringify(d.lines), d.vat_enabled, d.vat_rate, d.discount_type, d.discount_value, d.total, d.paid, d.notes, JSON.stringify(d.bank)]);
       return r.id;
     } catch (e) {
       // the automatic number was already typed in by hand: take the next one
@@ -77,10 +78,11 @@ module.exports = handle({
       const [q] = await query(`${LINKED} WHERE d.id=$1 AND d.kind='quotation'`, [from]);
       if (!q) return res.status(404).json({ error: 'Not found' });
       if (q.invoice_id) return res.status(200).json({ id: q.invoice_id });
-      const notes = `Ref. quotation ${q.number}\n${(await getBusiness()).invoice_notes}`.trim();
+      const business = await getBusiness(), notes = `Ref. quotation ${q.number}\n${business.invoice_notes}`.trim();
+      const bank = BANK.some(([k]) => q.bank[k]) ? q.bank : defaultBank(business);
       let id;
       try {
-        id = await insert({ ...toDoc(q), kind: 'invoice', number: '', quotation_id: q.id, issue_date: dubaiDate(), due_date: dubaiDate(7), paid: 0, notes });
+        id = await insert({ ...toDoc(q), kind: 'invoice', number: '', quotation_id: q.id, issue_date: dubaiDate(), due_date: dubaiDate(7), paid: 0, notes, bank });
       } catch (e) {
         if (!duplicate(e, 'quotation_id')) throw e;
         [{ id }] = await query('SELECT id FROM docs WHERE quotation_id=$1', [from]); // double click
@@ -103,8 +105,8 @@ module.exports = handle({
     if (error) return res.status(400).json({ error });
     if (!d.number) return res.status(400).json({ error: 'Please enter the number.' });
     try {
-      const rows = await query(`UPDATE docs SET number=$1, customer=$2::jsonb, issue_date=$3, due_date=$4, lines=$5::jsonb, vat_enabled=$6, vat_rate=$7, discount_type=$8, discount_value=$9, total=$10, paid=$11, notes=$12
-        WHERE id=$13 AND kind=$14 RETURNING id`, [d.number, JSON.stringify(d.customer), d.issue_date, d.due_date, JSON.stringify(d.lines), d.vat_enabled, d.vat_rate, d.discount_type, d.discount_value, d.total, d.paid, d.notes, intParam(req, 'id'), d.kind]);
+      const rows = await query(`UPDATE docs SET number=$1, customer=$2::jsonb, issue_date=$3, due_date=$4, lines=$5::jsonb, vat_enabled=$6, vat_rate=$7, discount_type=$8, discount_value=$9, total=$10, paid=$11, notes=$12, bank=$13::jsonb
+        WHERE id=$14 AND kind=$15 RETURNING id`, [d.number, JSON.stringify(d.customer), d.issue_date, d.due_date, JSON.stringify(d.lines), d.vat_enabled, d.vat_rate, d.discount_type, d.discount_value, d.total, d.paid, d.notes, JSON.stringify(d.bank), intParam(req, 'id'), d.kind]);
       res.status(rows.length ? 200 : 404).json(rows[0] || { error: 'Not found' });
     } catch (e) { if (!duplicate(e, 'number')) throw e; numberTaken(res); }
   }),

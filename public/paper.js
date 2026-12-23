@@ -42,6 +42,11 @@
 
   const pdfName = doc => (doc.number.replace(/[^\w.-]+/g, '-') || 'document') + '.pdf';
 
+  // Bank account details. The keys are the same in a document's bank and, with bank_ in front, in the settings.
+  const BANK = [['name', 'Bank Name'], ['account', 'Account Number'], ['iban', 'IBAN Number'], ['swift', 'SWIFT Code'], ['branch', 'Branch']];
+  const defaultBank = b => { const bank = Object.fromEntries(BANK.map(([k]) => [k, b['bank_' + k] || ''])); return { show: BANK.some(([k]) => bank[k]), ...bank }; };
+  const bankRows = doc => (doc.bank && doc.bank.show ? BANK.map(([k, label]) => [label, doc.bank[k]]).filter(r => r[1]) : []);
+
   // The wording and rows of a document, shared by the HTML and the PDF.
   function parts(doc) {
     const inv = doc.kind === 'invoice', t = totals(doc);
@@ -96,11 +101,13 @@
   </tbody></table>
   ${edit ? '<button type="button" class="p-add" data-add>+ Add line</button>' : ''}
   <div class="p-sums" data-sums>${sumsHtml(doc)}</div>
+  ${edit ? `<div class="p-note p-bank${doc.bank.show ? '' : ' off'}"><h4>Bank Account Details<label><input type="checkbox" data-bank="show" ${doc.bank.show ? 'checked' : ''}> Include</label></h4><dl class="p-pairs">${BANK.map(([k, label]) => `<div><dt>${label}:</dt><dd><input class="ed" type="text" data-bank="${k}" aria-label="${label}" value="${esc(doc.bank[k])}"></dd></div>`).join('')}</dl></div>`
+    : bankRows(doc).length ? `<div class="p-note p-bank"><h4>Bank Account Details</h4><dl class="p-pairs">${bankRows(doc).map(([k, v]) => `<div><dt>${k}:</dt><dd><span dir="auto">${esc(v)}</span></dd></div>`).join('')}</dl></div>` : ''}
   ${edit || doc.notes ? `<div class="p-note"><h4>Notes</h4>${edit ? field('notes', doc.notes, 'Terms, timing, what is included', 'area') : `<p dir="auto">${esc(doc.notes)}</p>`}</div>` : ''}
   <div class="p-foot"><b>${esc(business.name)}</b><br>${[esc(business.address), contact].filter(Boolean).join(' · ')}</div>
 </div>`;
   }
 
-  const Paper = { round2, num, amount, money, totals, amountInWords, date, intlPhone, pdfName, parts, esc, sumsHtml, html };
+  const Paper = { round2, num, amount, money, totals, amountInWords, date, intlPhone, pdfName, BANK, defaultBank, bankRows, parts, esc, sumsHtml, html };
   if (typeof module === 'object') module.exports = Paper; else root.Paper = Paper;
 })(this);

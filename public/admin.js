@@ -1,7 +1,7 @@
 // Admin: quote requests, customers, quotations, invoices and settings.
 // The page shown follows the address: #requests, #customers/12, #quotations, #doc/5, #edit/5, #new/invoice...
 const $ = id => document.getElementById(id);
-const { esc, money, date, totals, intlPhone, pdfName, sumsHtml, parts, html: paperHtml, amount, num, round2 } = Paper;
+const { BANK, defaultBank, esc, money, date, totals, intlPhone, pdfName, sumsHtml, parts, html: paperHtml, amount, num, round2 } = Paper;
 const view = $('view');
 let business, dirty = false, current = '', turn = 0;
 
@@ -146,7 +146,8 @@ const pages = {
 
   async settings() {
     view.innerHTML = `<div class="head"><h1>Settings</h1></div><form class="panel"><p class="muted" style="margin-bottom:1rem">Printed on every quotation and invoice, including ones already sent.</p><div class="fields">${inputs([['name', 'Company name'], ['address', 'Address'], ['phone', 'Phone / WhatsApp'], ['email', 'Email', 'email'], ['trn', 'Tax registration number (TRN), if VAT registered']], business)}
-      <span></span>${inputs([['quotation_notes', 'Standard notes on new quotations', 'area'], ['invoice_notes', 'Standard notes on new invoices (for example bank details)', 'area']], business)}</div><div class="actions" style="margin-top:1rem"><button class="gold">Save settings</button></div></form>`;
+      <h2 class="sub wide">Bank account details <span class="muted">(filled in on new quotations and invoices)</span></h2>${inputs(BANK.map(([k, label]) => ['bank_' + k, label]), business)}
+      ${inputs([['quotation_notes', 'Standard notes on new quotations', 'area'], ['invoice_notes', 'Standard notes on new invoices', 'area']], business)}</div><div class="actions" style="margin-top:1rem"><button class="gold">Save settings</button></div></form>`;
     view.querySelector('form').onsubmit = run(async e => { e.preventDefault(); business = await busy(e.target.querySelector('.gold'), () => api('settings', 'PUT', Object.fromEntries(new FormData(e.target)))); toast('Settings saved'); });
   },
 
@@ -174,11 +175,11 @@ const pages = {
     await refresh();
   },
 
-  async edit(id) { const mine = turn, d = await api('docs?id=' + id); if (mine === turn) editor(d); },
+  async edit(id) { const mine = turn, d = await api('docs?id=' + id); if (!BANK.some(([k]) => d.bank[k])) d.bank = { ...defaultBank(business), show: false }; if (mine === turn) editor(d); },
 
   async new(kind, params) {
     const mine = turn, inv = kind === 'invoice';
-    const d = { kind: inv ? 'invoice' : 'quotation', number: '', customer: { name: '', phone: '', email: '', address: '', trn: '' }, customer_id: null, issue_date: dubaiDate(), due_date: dubaiDate(inv ? 7 : 14), lines: [{ description: '', qty: 1, unit: 'job', rate: 0 }], vat_enabled: Boolean(business.trn), vat_rate: 5, discount_type: 'percent', discount_value: 0, paid: 0, notes: inv ? business.invoice_notes : business.quotation_notes };
+    const d = { kind: inv ? 'invoice' : 'quotation', number: '', customer: { name: '', phone: '', email: '', address: '', trn: '' }, customer_id: null, issue_date: dubaiDate(), due_date: dubaiDate(inv ? 7 : 14), lines: [{ description: '', qty: 1, unit: 'job', rate: 0 }], vat_enabled: Boolean(business.trn), vat_rate: 5, discount_type: 'percent', discount_value: 0, paid: 0, bank: defaultBank(business), notes: inv ? business.invoice_notes : business.quotation_notes };
     const q = params.get('request') && await api('quotes?id=' + params.get('request'));
     const cid = q ? q.customer_id : params.get('customer');
     const c = cid && (await api('customers?id=' + cid)).customer;
@@ -213,9 +214,11 @@ function editor(d) {
   };
   draw(); update();
   sheet.oninput = e => {
-    const { f, line, k } = e.target.dataset, v = e.target.value;
+    const { f, line, k, bank } = e.target.dataset, v = e.target.value;
     dirty = true;
-    if (line) d.lines[line][k] = k === 'qty' || k === 'rate' ? num(v) : v;
+    if (bank === 'show') { d.bank.show = e.target.checked; sheet.querySelector('.p-bank').classList.toggle('off', !d.bank.show); }
+    else if (bank) d.bank[bank] = v;
+    else if (line) d.lines[line][k] = k === 'qty' || k === 'rate' ? num(v) : v;
     else if (f in d.customer) d.customer[f] = v;
     else d[f] = v;
     update();
