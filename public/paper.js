@@ -101,7 +101,7 @@
   </tbody></table>
   ${edit ? '<button type="button" class="p-add" data-add>+ Add line</button>' : ''}
   <div class="p-sums" data-sums>${sumsHtml(doc)}</div>
-  ${edit ? `<div class="p-note p-bank${doc.bank.show ? '' : ' off'}"><h4>Bank Account Details<label><input type="checkbox" data-bank="show" ${doc.bank.show ? 'checked' : ''}> Include</label></h4><dl class="p-pairs">${BANK.map(([k, label]) => `<div><dt>${label}:</dt><dd><input class="ed" type="text" data-bank="${k}" aria-label="${label}" value="${esc(doc.bank[k])}"></dd></div>`).join('')}</dl></div>`
+  ${edit ? `<div class="p-note p-bank${doc.bank.show ? '' : ' off'}"><h4>Bank Account Details</h4><dl class="p-pairs">${BANK.map(([k, label]) => `<div><dt>${label}:</dt><dd><input class="ed" type="text" data-bank="${k}" aria-label="${label}" value="${esc(doc.bank[k])}"></dd></div>`).join('')}</dl></div>`
     : bankRows(doc).length ? `<div class="p-note p-bank"><h4>Bank Account Details</h4><dl class="p-pairs">${bankRows(doc).map(([k, v]) => `<div><dt>${k}:</dt><dd><span dir="auto">${esc(v)}</span></dd></div>`).join('')}</dl></div>` : ''}
   ${edit || doc.notes ? `<div class="p-note"><h4>Notes</h4>${edit ? field('notes', doc.notes, 'Terms, timing, what is included', 'area') : `<p dir="auto">${esc(doc.notes)}</p>`}</div>` : ''}
   <div class="p-foot"><b>${esc(business.name)}</b><br>${[esc(business.address), contact].filter(Boolean).join(' · ')}</div>

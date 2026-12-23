@@ -36,9 +36,7 @@
 .p-bank dl{background:var(--band);border-left:4px solid var(--gold);padding:9px 2px;font-size:13px}
 .p-bank .p-pairs dt{flex-basis:130px}
 .p-bank .p-pairs dd{font-weight:600}
-.p-bank h4 label{float:right;display:flex;align-items:center;gap:7px;color:#101f3f;cursor:pointer}
-.p-bank h4 input{width:18px;height:18px;min-height:0;accent-color:#0a1a3a}
-.p-bank.off dl{display:none}
+.p-bank.off{display:none}
 .p-foot{margin-top:auto;text-align:center;font-size:12px;color:#566078}
 .p-foot::before{content:"";display:block;height:2px;background:var(--gold);margin:32px 0 10px}
 .p-foot b{color:var(--navy)}

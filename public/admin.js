@@ -201,6 +201,7 @@ function editor(d) {
     <div><label for="e-disc">Discount</label><div class="line"><input id="e-disc" type="number" min="0" step="any" data-s="discount_value" value="${d.discount_value || ''}" placeholder="0"><select data-s="discount_type" aria-label="Discount type"><option value="percent">%</option><option value="amount" ${d.discount_type === 'amount' ? 'selected' : ''}>AED</option></select></div></div>
     <div><label class="line"><input type="checkbox" data-s="vat_enabled" ${d.vat_enabled ? 'checked' : ''}> Add VAT</label><div class="line" style="margin-top:.4rem"><input type="number" min="0" max="100" step="any" data-s="vat_rate" value="${d.vat_rate}" aria-label="VAT rate">%</div>
       <p class="muted" data-trn hidden>Add your TRN in Settings before charging VAT.</p></div>
+    <label class="line"><input type="checkbox" data-s="bank" ${d.bank.show ? 'checked' : ''}> Include bank details</label>
     ${d.kind === 'invoice' ? `<div><label for="e-paid">Amount paid (AED)</label><div class="line"><input id="e-paid" type="number" min="0" step="any" data-s="paid" value="${d.paid || ''}" placeholder="0"></div></div>` : ''}
     <p class="error" role="alert" hidden></p><button class="gold">${d.id ? 'Save changes' : 'Create ' + d.kind}</button><a class="btn" href="${d.id ? '#doc/' + d.id : '#' + d.kind + 's'}">Cancel</a></form></div>`;
   const sheet = view.querySelector('.sheet'), side = view.querySelector('.side'), err = side.querySelector('.error');
@@ -216,8 +217,7 @@ function editor(d) {
   sheet.oninput = e => {
     const { f, line, k, bank } = e.target.dataset, v = e.target.value;
     dirty = true;
-    if (bank === 'show') { d.bank.show = e.target.checked; sheet.querySelector('.p-bank').classList.toggle('off', !d.bank.show); }
-    else if (bank) d.bank[bank] = v;
+    if (bank) d.bank[bank] = v;
     else if (line) d.lines[line][k] = k === 'qty' || k === 'rate' ? num(v) : v;
     else if (f in d.customer) d.customer[f] = v;
     else d[f] = v;
@@ -233,6 +233,7 @@ function editor(d) {
   side.oninput = e => {
     const { s } = e.target.dataset;
     dirty = true;
+    if (s === 'bank') { d.bank.show = e.target.checked; sheet.querySelector('.p-bank').classList.toggle('off', !d.bank.show); return; }
     d[s] = s === 'vat_enabled' ? e.target.checked : s === 'discount_type' ? e.target.value : num(e.target.value);
     update();
   };
