@@ -26,6 +26,7 @@ Plain HTML, CSS and JavaScript with no build step. Quote requests are saved in a
 ## Admin
 
 - Everyone who sends a quote request becomes a customer, matched by phone number.
+- Requests can only be read and deleted. One is marked handled when a quotation or invoice is created from it.
 - Create a quotation or invoice from a request or customer, then type directly on the page. A quotation converts to an invoice in one click.
 - Each document has a private link (`/d/...`) where the customer can view it and download the PDF. Deleting the document stops the link.
 - **Send by WhatsApp** and **Send by email** open your own app with the message and links filled in.

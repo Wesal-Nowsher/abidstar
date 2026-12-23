@@ -51,7 +51,7 @@ main{padding:1.4rem 0 4rem}
 .card .right{text-align:right}
 .card .money{font-weight:700;white-space:nowrap}
 .s-new,.s-sent,.s-partly{border-left-color:var(--gold)}
-.s-contacted{border-left-color:var(--navy)}
+.s-contacted,.s-done{border-left-color:var(--navy)}
 .s-accepted,.s-paid{border-left-color:#167a3e}
 .s-declined{border-left-color:#8f1d1d}
 .actions{display:flex;flex-wrap:wrap;gap:.45rem}

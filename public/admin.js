@@ -32,7 +32,7 @@ const waUrl = (phone, text) => `https://wa.me/${intlPhone(phone)}?text=${encodeU
 const badge = s => `<span class="badge s-${s.split(' ')[0]}">${s}</span>`;
 const debounce = (fn, ms) => { let t; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 
-// A small form in a dialog. fields: [name, label, type, options]. save() may throw to keep it open.
+// A small form in a dialog. fields: [name, label, type]. save() may throw to keep it open.
 function formDialog(title, fields, values, save) {
   const f = $('dialog').firstElementChild;
   f.innerHTML = `<h2>${esc(title)}</h2><p class="error" role="alert" hidden></p><div class="fields">${inputs(fields, values)}</div>
@@ -47,11 +47,10 @@ function formDialog(title, fields, values, save) {
   };
   $('dialog').showModal();
 }
-const inputs = (fields, values) => fields.map(([k, label, type, options]) => {
+const inputs = (fields, values) => fields.map(([k, label, type]) => {
   const v = esc(values[k] ?? '');
   const el = type === 'area' ? `<textarea name="${k}" rows="4">${v}</textarea>`
-    : options ? `<input name="${k}" value="${v}" list="l-${k}"><datalist id="l-${k}">${options.map(o => `<option value="${esc(o)}">`).join('')}</datalist>`
-      : `<input name="${k}" type="${type || 'text'}" value="${v}" ${type === 'number' ? 'min="0" step="0.01"' : ''}>`;
+    : `<input name="${k}" type="${type || 'text'}" value="${v}" ${type === 'number' ? 'min="0" step="0.01"' : ''}>`;
   return `<label class="${type === 'area' ? 'wide' : ''}">${label}${el}</label>`;
 }).join('');
 
@@ -87,10 +86,10 @@ let refresh = () => {}; // reloads what is on screen after a change
 const requestCard = q => `<div class="card s-${q.status}">
   <div><h2>${q.customer_id ? `<a href="#customers/${q.customer_id}">${esc(q.name)}</a>` : esc(q.name)}</h2><span class="muted">${when.format(new Date(q.created_at))}</span></div>
   <div class="mid"><b>${esc(q.service)}</b><div class="muted">${esc([q.area, q.property, q.date && 'Preferred date: ' + date(q.date), q.phone, q.email].filter(Boolean).join(' · '))}</div>${q.details ? `<p>${esc(q.details)}</p>` : ''}</div>
-  <div class="right"><select data-act="request-status" data-id="${q.id}" aria-label="Status">${['new', 'contacted', 'done'].map(s => `<option value="${s}" ${s === q.status ? 'selected' : ''}>${s[0].toUpperCase() + s.slice(1)}</option>`).join('')}</select></div>
+  <div class="right">${badge(q.status === 'new' ? 'new' : 'handled')}</div>
   <div class="actions"><a class="btn gold" href="#new/quotation?request=${q.id}">Create quotation</a><a class="btn" href="#new/invoice?request=${q.id}">Create invoice</a>
     <a class="btn navy" href="tel:${esc(q.phone.replace(/[^\d+]/g, ''))}">Call</a><a class="btn wa" target="_blank" rel="noopener" href="${esc(waUrl(q.phone, `Hello ${q.name}, this is ${business.name} about your request for ${q.service}.`))}">WhatsApp</a>
-    <button data-act="request-edit" data-id="${q.id}">Edit</button><button class="danger" data-act="request-delete" data-id="${q.id}">Delete</button></div></div>`;
+    <button class="danger" data-act="request-delete" data-id="${q.id}">Delete</button></div></div>`;
 
 const customerCard = c => `<div class="card"><div><h2><a href="#customers/${c.id}">${esc(c.name)}</a></h2><span class="muted">${esc(c.phone)}</span></div>
   <div class="mid">${esc([c.email, c.address].filter(Boolean).join(' · '))}<div class="muted">${c.requests} requests · ${c.quotations} quotations · ${c.invoices} invoices</div></div><div></div>
@@ -106,7 +105,7 @@ const docCard = d => { const t = totals(d); return `<div class="card s-${docStat
 
 /* ---------- pages ---------- */
 const pages = {
-  requests: () => list({ title: 'Quote requests', path: 'quotes', button: '<button class="gold" data-act="request-new">+ New request</button>', tabs: [['', 'All'], ['new', 'New'], ['contacted', 'Contacted'], ['done', 'Done']], placeholder: 'Search name, phone or service', card: requestCard, empty: 'No quote requests yet. New ones from the website will appear here.' }),
+  requests: () => list({ title: 'Quote requests', path: 'quotes', button: '', tabs: [['', 'All'], ['new', 'New'], ['handled', 'Handled']], placeholder: 'Search name, phone or service', card: requestCard, empty: 'No quote requests yet. New ones from the website will appear here.' }),
 
   async customers(id) {
     if (!id) return list({ title: 'Customers', path: 'customers', button: '<button class="gold" data-act="customer-new">+ New customer</button>', placeholder: 'Search name, phone or email', card: customerCard, empty: 'No customers yet. Everyone who requests a quote is added here automatically.' });
@@ -222,7 +221,6 @@ function editor(d) {
     b.disabled = true; err.hidden = true;
     try {
       const r = await api(d.id ? 'docs?id=' + d.id : 'docs', d.id ? 'PUT' : 'POST', d);
-      if (d.request_id) api('quotes?id=' + d.request_id, 'PATCH', { status: 'contacted' }).catch(() => {});
       dirty = false; toast('Saved');
       location.hash = '#doc/' + r.id;
     } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
@@ -232,7 +230,6 @@ function editor(d) {
 
 /* ---------- actions on cards and pages ---------- */
 const CUSTOMER = [['name', 'Name'], ['phone', 'Phone / WhatsApp', 'tel'], ['email', 'Email', 'email'], ['trn', 'TRN (optional)'], ['address', 'Address', 'area'], ['notes', 'Private notes', 'area']];
-const REQUEST = [['name', 'Name'], ['phone', 'Phone / WhatsApp', 'tel'], ['email', 'Email', 'email'], ['service', 'Service'], ['area', 'Area', '', ['Dubai', 'Abu Dhabi', 'Other UAE']], ['property', 'Property type', '', ['Apartment / Flat', 'Villa', 'Office', 'Shop / Retail', 'Restaurant / Salon', 'Building / Facility']], ['date', 'Preferred date', 'date'], ['details', 'Details', 'area']];
 const saved = async t => { toast(t || 'Saved'); await refresh(); };
 async function remove(path, question, page) {
   if (!confirm(question + ' This cannot be undone.')) return;
@@ -241,8 +238,6 @@ async function remove(path, question, page) {
   if (page && location.hash === page.from) location.hash = page.to; else await refresh();
 }
 const actions = {
-  'request-new': () => formDialog('New request', REQUEST, {}, async v => { await api('quotes', 'POST', v); await saved(); }),
-  'request-edit': async id => formDialog('Edit request', REQUEST, await api('quotes?id=' + id), async v => { await api('quotes?id=' + id, 'PUT', v); await saved(); }),
   'request-delete': id => remove('quotes?id=' + id, 'Delete this request?'),
   'customer-new': () => formDialog('New customer', CUSTOMER, {}, async v => { const c = await api('customers', 'POST', v); toast('Saved'); location.hash = '#customers/' + c.id; }),
   'customer-edit': async id => formDialog('Edit customer', CUSTOMER, (await api('customers?id=' + id)).customer, async v => { await api('customers?id=' + id, 'PUT', v); await saved(); }),
@@ -259,8 +254,7 @@ const actions = {
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && actions[b.dataset.act]) run(actions[b.dataset.act])(b.dataset.id, b); });
 document.addEventListener('change', e => {
-  const m = /^(request|doc)-status$/.exec(e.target.dataset.act || '');
-  if (m) run(async () => { await api(`${m[1] === 'doc' ? 'docs' : 'quotes'}?id=${e.target.dataset.id}`, 'PATCH', { status: e.target.value }); await saved(); })();
+  if (e.target.dataset.act === 'doc-status') run(async () => { await api(`docs?id=${e.target.dataset.id}`, 'PATCH', { status: e.target.value }); await saved(); })();
 });
 
 /* ---------- start, navigation, login ---------- */

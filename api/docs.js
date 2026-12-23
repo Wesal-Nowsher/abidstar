@@ -92,7 +92,10 @@ module.exports = handle({
     if (error) return res.status(400).json({ error });
     const [known] = Number.isInteger(body.customer_id) ? await query('SELECT id FROM customers WHERE id=$1', [body.customer_id]) : [];
     d.customer_id = known ? known.id : await findOrCreate(d.customer);
-    try { res.status(201).json({ id: await insert(d) }); } catch (e) { if (!duplicate(e, 'number')) throw e; numberTaken(res); }
+    let id;
+    try { id = await insert(d); } catch (e) { if (!duplicate(e, 'number')) throw e; return numberTaken(res); }
+    if (Number.isInteger(body.request_id)) await query("UPDATE quotes SET status='done' WHERE id=$1", [body.request_id]).catch(console.error);
+    res.status(201).json({ id });
   }),
 
   PUT: admin(async (req, res, body) => {
