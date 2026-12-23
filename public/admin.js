@@ -6,20 +6,36 @@ const view = $('view');
 let business, dirty = false, current = '', turn = 0;
 
 /* ---------- helpers ---------- */
-async function api(path, method = 'GET', body) {
+// The gold bar at the top runs while anything is loading or saving.
+let working = 0;
+const bar = n => { working += n; $('bar').hidden = !working; };
+async function api(...args) { bar(1); try { return await request(...args); } finally { bar(-1); } }
+async function request(path, method = 'GET', body) {
   const r = await fetch('/api/' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }).catch(() => { throw new Error('No connection. Please try again.'); });
   const data = await r.json().catch(() => ({}));
   if (r.status === 401 && path !== 'login') showLogin();
   if (!r.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Please try again.'), { status: r.status });
   return data;
 }
+// A spinner on the button that was pressed, until its work is finished.
+async function busy(b, fn) {
+  b.classList.add('busy'); b.disabled = true; b.setAttribute('aria-busy', 'true');
+  try { return await fn(); } finally { b.classList.remove('busy'); b.disabled = false; b.removeAttribute('aria-busy'); }
+}
+// Grey shapes where the content will appear
+const skeleton = page => `<div class="skel" role="status"><span class="sr">Loading...</span>${page
+  ? `<div class="panel"><i style="width:35%;height:60px"></i><br>${[90, 60, 75].map(w => `<i style="width:${w}%"></i>`).join('')}<br>${'<i style="height:30px"></i>'.repeat(4)}</div>`
+  : '<div class="card"><div><i style="width:70%"></i><i style="width:50%"></i></div><div><i style="width:45%"></i><i style="width:80%"></i></div><div><i style="width:80px"></i></div></div>'.repeat(4)}</div>`;
 function showLogin() {
+  $('boot').hidden = true;
   $('app').hidden = true; $('login').hidden = false; dirty = false; business = null;
   view.replaceChildren(); if ($('dialog').open) $('dialog').close();
   $('password').focus();
 }
 function fail(e) {
   if (e.status === 401) return;
+  if (!business) { $('boot').hidden = $('login').hidden = true; $('app').hidden = false; view.innerHTML = skeleton(); }
+  view.querySelectorAll('.skel').forEach(s => { s.outerHTML = '<p class="empty"><button onclick="route()">Try again</button></p>'; });
   $('error').textContent = e.message; $('error').hidden = false;
   $('error').scrollIntoView({ block: 'center' });
 }
@@ -41,9 +57,8 @@ function formDialog(title, fields, values, save) {
   f.onsubmit = async e => {
     e.preventDefault();
     const b = f.querySelector('.gold'), err = f.querySelector('.error');
-    b.disabled = true; err.hidden = true;
-    try { await save(Object.fromEntries(new FormData(f))); $('dialog').close(); } catch (x) { err.textContent = x.message; err.hidden = false; }
-    b.disabled = false;
+    err.hidden = true;
+    try { await busy(b, () => save(Object.fromEntries(new FormData(f)))); $('dialog').close(); } catch (x) { err.textContent = x.message; err.hidden = false; }
   };
   $('dialog').showModal();
 }
@@ -57,24 +72,27 @@ const inputs = (fields, values) => fields.map(([k, label, type]) => {
 /* ---------- lists: tabs, search and "load more" ---------- */
 async function list({ title, button, path, tabs, placeholder, card, empty }) {
   const mine = turn, state = { status: '', q: '' };
-  let rows = [], request = 0;
+  let rows = [], latest = 0;
   view.innerHTML = `<div class="head"><h1>${title}</h1>${button}</div><div class="tools">${tabs ? `<div class="tabs">${tabs.map(([v, l]) => `<button data-status="${v}">${l}<b></b></button>`).join('')}</div>` : ''}
-    <input type="search" placeholder="${placeholder}" aria-label="${placeholder}"></div><div class="rows"></div><button class="more" hidden>Load more</button>`;
+    <input type="search" placeholder="${placeholder}" aria-label="${placeholder}"></div><div class="rows">${skeleton()}</div><button class="more" hidden>Load more</button>`;
   const load = run(async more => {
-    const id = ++request, p = new URLSearchParams(state);
+    const id = ++latest, p = new URLSearchParams(state);
     if (more === true) p.set('before', rows[rows.length - 1].id);
-    const d = await api(`${path}${path.includes('?') ? '&' : '?'}${p}`);
-    if (id !== request || mine !== turn) return; // something newer is on screen
+    const box = view.querySelector('.rows');
+    view.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.status === state.status));
+    if (more !== true && rows.length) box.classList.add('stale');
+    let d;
+    try { d = await api(`${path}${path.includes('?') ? '&' : '?'}${p}`); } finally { if (id === latest) box.classList.remove('stale'); }
+    if (id !== latest || mine !== turn) return; // something newer is on screen
     rows = more === true ? rows.concat(d.rows) : d.rows;
-    view.querySelector('.rows').innerHTML = rows.map(card).join('') || `<p class="empty">${state.q || state.status ? 'Nothing matches.' : empty}</p>`;
+    box.innerHTML = rows.map(card).join('') || `<p class="empty">${state.q || state.status ? 'Nothing matches.' : empty}</p>`;
     view.querySelector('.more').hidden = !d.more;
     view.querySelectorAll('.tabs button').forEach(b => {
-      b.classList.toggle('on', b.dataset.status === state.status);
       if (d.counts) b.querySelector('b').textContent = b.dataset.status ? d.counts[b.dataset.status] : Object.values(d.counts).reduce((x, y) => x + y, 0);
     });
   });
   refresh = load;
-  view.querySelector('.more').onclick = () => load(true);
+  view.querySelector('.more').onclick = e => busy(e.target, () => load(true));
   view.querySelector('.tabs')?.addEventListener('click', e => { const b = e.target.closest('button'); if (b) { state.status = b.dataset.status; load(); } });
   view.querySelector('[type=search]').oninput = e => { state.q = e.target.value.trim(); search(); };
   const search = debounce(load, 250);
@@ -129,7 +147,7 @@ const pages = {
   async settings() {
     view.innerHTML = `<div class="head"><h1>Settings</h1></div><form class="panel"><p class="muted" style="margin-bottom:1rem">Printed on every quotation and invoice, including ones already sent.</p><div class="fields">${inputs([['name', 'Company name'], ['address', 'Address'], ['phone', 'Phone / WhatsApp'], ['email', 'Email', 'email'], ['trn', 'Tax registration number (TRN), if VAT registered']], business)}
       <span></span>${inputs([['quotation_notes', 'Standard notes on new quotations', 'area'], ['invoice_notes', 'Standard notes on new invoices (for example bank details)', 'area']], business)}</div><div class="actions" style="margin-top:1rem"><button class="gold">Save settings</button></div></form>`;
-    view.querySelector('form').onsubmit = run(async e => { e.preventDefault(); business = await api('settings', 'PUT', Object.fromEntries(new FormData(e.target))); toast('Settings saved'); });
+    view.querySelector('form').onsubmit = run(async e => { e.preventDefault(); business = await busy(e.target.querySelector('.gold'), () => api('settings', 'PUT', Object.fromEntries(new FormData(e.target)))); toast('Settings saved'); });
   },
 
   async doc(id) {
@@ -144,7 +162,7 @@ const pages = {
         <div class="panel actions">
           <a class="btn wa" data-act="doc-sent" data-id="${d.id}" data-status="${d.status}" target="_blank" rel="noopener" href="${esc(d.customer.phone ? waUrl(d.customer.phone, msg) : 'https://wa.me/?text=' + encodeURIComponent(msg))}">Send by WhatsApp</a>
           <a class="btn navy" data-act="doc-sent" data-id="${d.id}" data-status="${d.status}" href="${esc(`mailto:${encodeURIComponent(d.customer.email).replace('%40', '@')}?subject=${encodeURIComponent(`${inv ? 'Invoice' : 'Quotation'} ${d.number} - Abid Star`)}&body=${encodeURIComponent(msg.replace(/\n/g, '\r\n'))}`)}">Send by email</a>
-          <a class="btn gold" href="${esc(pdf)}" download>Download PDF</a>
+          <a class="btn gold" href="${esc(pdf)}" data-pdf download>Download PDF</a>
           <button data-act="copy" data-text="${esc(link)}">Copy link</button><a class="btn" href="${esc(link)}" target="_blank">Customer's view</a>
           <a class="btn" href="#edit/${d.id}">Edit</a>
           ${inv ? (t.balance ? `<button data-act="doc-pay" data-id="${d.id}" data-paid="${t.paid}" data-balance="${t.balance}">Record payment</button>` : '') + (d.quotation_id ? `<a class="btn" href="#doc/${d.quotation_id}">Quotation ${esc(d.quotation_number)}</a>` : '')
@@ -217,14 +235,12 @@ function editor(d) {
   };
   side.onsubmit = async e => {
     e.preventDefault();
-    const b = side.querySelector('.gold');
-    b.disabled = true; err.hidden = true;
+    err.hidden = true;
     try {
-      const r = await api(d.id ? 'docs?id=' + d.id : 'docs', d.id ? 'PUT' : 'POST', d);
+      const r = await busy(side.querySelector('.gold'), () => api(d.id ? 'docs?id=' + d.id : 'docs', d.id ? 'PUT' : 'POST', d));
       dirty = false; toast('Saved');
       location.hash = '#doc/' + r.id;
     } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'center' }); }
-    b.disabled = false;
   };
 }
 
@@ -252,9 +268,9 @@ const actions = {
   }),
   copy: async (id, el) => { await navigator.clipboard.writeText(el.dataset.text); toast('Link copied'); }
 };
-document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && actions[b.dataset.act]) run(actions[b.dataset.act])(b.dataset.id, b); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && actions[b.dataset.act]) busy(b, () => run(actions[b.dataset.act])(b.dataset.id, b)); });
 document.addEventListener('change', e => {
-  if (e.target.dataset.act === 'doc-status') run(async () => { await api(`docs?id=${e.target.dataset.id}`, 'PATCH', { status: e.target.value }); await saved(); })();
+  if (e.target.dataset.act === 'doc-status') busy(e.target, run(async () => { await api(`docs?id=${e.target.dataset.id}`, 'PATCH', { status: e.target.value }); await saved(); }));
 });
 
 /* ---------- start, navigation, login ---------- */
@@ -267,11 +283,11 @@ const route = run(async () => {
   const mine = ++turn;
   if (!business) business = await api('settings');
   if (mine !== turn) return;
-  $('login').hidden = true; $('app').hidden = false;
+  $('boot').hidden = $('login').hidden = true; $('app').hidden = false;
   const [path, search] = location.hash.slice(1).split('?'), [page, arg] = path.split('/');
   const name = Object.hasOwn(pages, page) ? page : 'requests';
   refresh = () => {};
-  view.innerHTML = '<p class="empty">Loading...</p>';
+  view.innerHTML = skeleton(['doc', 'edit', 'new'].includes(name));
   scrollTo(0, 0);
   $('nav').querySelectorAll('a').forEach(a => a.classList.toggle('on', a.hash === '#' + (name === 'new' ? arg + 's' : name)));
   await pages[name](arg, new URLSearchParams(search));
@@ -281,7 +297,7 @@ addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
 $('login').addEventListener('submit', async e => {
   e.preventDefault();
   $('loginError').hidden = true;
-  try { await api('login', 'POST', { password: $('password').value }); $('password').value = ''; route(); } catch (x) { $('loginError').textContent = x.message; $('loginError').hidden = false; }
+  try { await busy(e.target.querySelector('.gold'), async () => { await api('login', 'POST', { password: $('password').value }); $('password').value = ''; await route(); }); } catch (x) { $('loginError').textContent = x.message; $('loginError').hidden = false; }
 });
-$('logout').addEventListener('click', run(async () => { if (dirty && !confirm('Leave without saving your changes?')) return; await api('logout', 'POST'); showLogin(); }));
+$('logout').addEventListener('click', run(async e => { if (dirty && !confirm('Leave without saving your changes?')) return; await busy(e.target, () => api('logout', 'POST')); showLogin(); }));
 route();

@@ -445,3 +445,8 @@ select::-ms-expand{display:none}
 .brand-logo{width:auto;height:84px}
 .f-logo img{width:230px;height:auto}
 @media (max-width:760px){.brand-logo{height:66px}.nav{padding-top:6.4rem}}
+
+/* a button that is working */
+.busy{pointer-events:none;cursor:wait}
+.busy::before{content:"";display:inline-block;flex:none;width:1em;height:1em;margin-inline-end:.5em;vertical-align:-.15em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}

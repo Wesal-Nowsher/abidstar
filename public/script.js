@@ -125,13 +125,14 @@ document.querySelectorAll('[data-quote]').forEach(f => {
     const d = Object.fromEntries(new FormData(f)), send = f.querySelector('button');
     const msg = `Hello ${BRAND}, my name is ${d.name}. I need ${d.service} in ${d.area}.\nPhone: ${d.phone}` + (d.email ? `\nEmail: ${d.email}` : '') + (d.property ? `\nProperty: ${d.property}` : '') + (d.date ? `\nPreferred date: ${d.date}` : '') + (d.details ? `\nDetails: ${d.details}` : '');
     f.querySelectorAll('.form-error').forEach(x => x.remove());
-    send.disabled = true;
+    const label = [...send.childNodes];
+    send.disabled = true; send.classList.add('busy'); send.replaceChildren('Sending...');
     let error = '', invalid = false;
     try {
       const r = await fetch('/api/quotes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
       if (!r.ok) { invalid = r.status === 400; error = (invalid && (await r.json()).error) || 'Sorry, we could not save your request.'; }
     } catch { error = 'Sorry, we could not save your request.'; }
-    send.disabled = false;
+    send.disabled = false; send.classList.remove('busy'); send.replaceChildren(...label);
     const box = document.createElement('div');
     if (error) {
       box.className = 'form-error';

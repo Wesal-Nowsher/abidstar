@@ -66,6 +66,11 @@
   .p-sums{width:100%}
 }
 
+/* a button that is working */
+.busy{pointer-events:none;cursor:wait}
+.busy::before{content:"";display:inline-block;flex:none;width:1em;height:1em;margin-inline-end:.5em;vertical-align:-.15em;border:2px solid;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+
 /* customer page */
 body.view{margin:0;background:#eef0f4;padding:0 0 40px}
 .view-bar{position:sticky;top:0;z-index:1;background:#0a1a3a;border-bottom:3px solid #d4af37;color:#fff;font:600 15px Inter,sans-serif;margin-bottom:24px}

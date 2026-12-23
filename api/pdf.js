@@ -6,6 +6,7 @@ const { pdfName } = require('../public/paper.js');
 
 module.exports = handle({
   async GET(req, res) {
+    res.setHeader('Set-Cookie', 'pdf_ready=1; Path=/; Max-Age=30; SameSite=Lax'); // ends the button's loader, see public/download.js
     const doc = await getShared(req.query.token);
     if (!doc) return res.status(404).json({ error: 'Not found' });
     const pdf = drawPdf(doc, await getBusiness()), chunks = [];
